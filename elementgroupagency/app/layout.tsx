@@ -19,7 +19,7 @@ const interTight = Inter_Tight({
 })
 const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '700'],
   variable: '--font-instrument',
 })
 
@@ -80,6 +80,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // Nonce do CSP (definido no middleware) — sem ele o 'strict-dynamic' bloqueia
   // os scripts do gtag.
   const nonce = headers().get('x-nonce') ?? undefined
+  // Posto pelo middleware quando o site está em manutenção: página sem menu nem rodapé.
+  const manutencao = headers().get('x-manutencao') === '1'
   return (
     <html lang="pt-PT" className={`${interTight.variable} ${instrumentSans.variable}`}>
       <body className="bg-bg text-white font-body antialiased">
@@ -113,12 +115,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <GoogleAnalytics />
         <JsonLd data={organizationGraph()} />
-        <Nav />
-        {children}
-        <Footer />
-        <WhatsAppFab />
-        <MobileCtaBar />
-        <ServiceSubNav />
+        {manutencao ? children : (
+          <>
+            <Nav />
+            {children}
+            <Footer />
+            <WhatsAppFab />
+            <MobileCtaBar />
+            <ServiceSubNav />
+          </>
+        )}
         <CookieConsent />
       </body>
     </html>
